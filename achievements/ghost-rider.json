@@ -1,0 +1,93 @@
+{
+  "format": 1,
+  "game": "ghostriderrecomp",
+  "source": "events",
+  "console": "ps2",
+  "versions": ">=0.1.0",
+  "achievements": [
+    {
+      "id": 1,
+      "title": "First Ride",
+      "description": "Enter gameplay with a valid health value.",
+      "points": 5,
+      "type": "progression",
+      "event": "first_ride",
+      "icon": "flame:orange"
+    },
+    {
+      "id": 2,
+      "title": "Hell's Edge",
+      "description": "Survive at 15% health or less.",
+      "points": 10,
+      "type": "progression",
+      "event": "hells_edge",
+      "icon": "skull:red"
+    },
+    {
+      "id": 3,
+      "title": "Spirit Full",
+      "description": "Fill the Spirit gauge to 100%.",
+      "points": 10,
+      "type": "progression",
+      "event": "spirit_full",
+      "icon": "bolt:cyan"
+    },
+    {
+      "id": 4,
+      "title": "Full Link",
+      "description": "Fill the Link Charge gauge to 100%.",
+      "points": 10,
+      "type": "progression",
+      "event": "link_full",
+      "icon": "shield:orange"
+    },
+    {
+      "id": 5,
+      "title": "Cheat Master",
+      "description": "Unlock the cheats in the Cheats menu.",
+      "points": 25,
+      "event": "cheat_master",
+      "icon": "unlock:purple"
+    },
+    {
+      "id": 6,
+      "title": "Cover Collector",
+      "description": "Unlock every comic cover.",
+      "points": 10,
+      "event": "comics_complete",
+      "icon": "book:blue"
+    },
+    {
+      "id": 7,
+      "title": "Midnight Movies",
+      "description": "Unlock every movie.",
+      "points": 10,
+      "event": "movies_complete",
+      "icon": "star:gold"
+    },
+    {
+      "id": 8,
+      "title": "Gallery Master",
+      "description": "Unlock every gallery entry.",
+      "points": 10,
+      "event": "gallery_complete",
+      "icon": "gem:green"
+    },
+    {
+      "id": 9,
+      "title": "Specialist",
+      "description": "Max out all five specials.",
+      "points": 25,
+      "event": "specials_max",
+      "icon": "target:orange"
+    },
+    {
+      "id": 10,
+      "title": "Move Master",
+      "description": "Max out all three move categories.",
+      "points": 50,
+      "event": "moves_max",
+      "icon": "swords:red"
+    }
+  ]
+}

@@ -1,0 +1,305 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Ghost Rider Recomp",
+  "repo": "fredwurd/ghost-rider-recomp",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Ghost Rider (USA) disc image (.iso)",
+      "help": "Your own dump of the NTSC-U PS2 disc (SLUS-21306). Setup copies the disc files into your data folder, so the recomp runs without the disc image after setup.",
+      "role": "game",
+      "formats": [{ "type": "file", "extensions": ["iso"] }],
+      "check": { "iso9660": "SLUS_213.06", "ids": ["SLUS-21306"] },
+      "dumps": [
+        { "name": "Ghost Rider (USA)", "size": 2637594624, "crc32": "41798329" }
+      ]
+    }
+  ],
+  "prepare": {
+    "program": ["GhostRiderRecomp.exe"],
+    "args": ["--prepare", "--game={input:game}", "--data", "{data}"],
+    "label": "Copying Ghost Rider disc files from your image",
+    "done": [
+      "{data}/game/SLUS_213.06",
+      "{data}/game/GR.ARC",
+      "{data}/game/.ghostrider-prepared"
+    ]
+  },
+  "start": {
+    "program": ["GhostRiderRecomp.exe"],
+    "args": ["--game={data}/game/SLUS_213.06", "--data", "{data}"]
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "ensure": {
+        "width": "1280",
+        "height": "720",
+        "fullscreen": "0",
+        "vsync": "1",
+        "fps_limit": "60",
+        "aspect": "1",
+        "scaler": "1"
+      },
+      "file": [{ "path": "{data}/settings.ini" }]
+    }
+  ],
+  "settings": [
+    {
+      "id": "output_resolution",
+      "label": "Window resolution",
+      "group": "Video",
+      "help": "Window size. 4K UHD runs at 60 fps with the 16:9 screen shape. Fullscreen follows your display.",
+      "choices": [
+        { "label": "1280 x 720 (HD)", "set": { "width": "1280", "height": "720" } },
+        { "label": "1920 x 1080 (Full HD)", "set": { "width": "1920", "height": "1080" } },
+        { "label": "2560 x 1440 (QHD)", "set": { "width": "2560", "height": "1440" } },
+        { "label": "3840 x 2160 (4K UHD)", "set": { "width": "3840", "height": "2160" } }
+      ],
+      "defaults": { "width": "1280", "height": "720" }
+    },
+    {
+      "id": "fullscreen",
+      "label": "Window mode",
+      "group": "Video",
+      "choices": [
+        { "label": "Windowed", "set": { "fullscreen": "0" } },
+        { "label": "Fullscreen", "set": { "fullscreen": "1" } }
+      ],
+      "defaults": { "fullscreen": "0" }
+    },
+    {
+      "id": "aspect",
+      "label": "Screen shape",
+      "group": "Video",
+      "help": "16:9 stretch fills a widescreen window with no black bars. 4:3 keeps the original console shape.",
+      "choices": [
+        { "label": "4:3 (original pixel aspect)", "set": { "aspect": "0" } },
+        { "label": "16:9 stretch (full widescreen)", "set": { "aspect": "1" } },
+        { "label": "16:9 crop (crops top and bottom)", "set": { "aspect": "2" } },
+        { "label": "Stretch to window", "set": { "aspect": "3" } }
+      ],
+      "defaults": { "aspect": "1" }
+    },
+    {
+      "id": "scaler",
+      "label": "Upscaling filter",
+      "group": "Video",
+      "help": "Built-in OpenGL spatial filter. Bicubic + RCAS is available in this build; AMD FSR 4 needs a D3D12/Vulkan present path and DLSS 5 is partner-only, so neither is active in this OpenGL build. See the Upscalers tab in the in-game launcher.",
+      "choices": [
+        { "label": "Nearest (sharp pixels)", "set": { "scaler": "0" } },
+        { "label": "Bilinear (smooth)", "set": { "scaler": "1" } },
+        { "label": "Bicubic + RCAS sharpening (spatial)", "set": { "scaler": "2" } }
+      ],
+      "defaults": { "scaler": "1" }
+    },
+    {
+      "id": "frame_rate",
+      "label": "Frame rate limit",
+      "group": "Video",
+      "help": "The game runs its 60 Hz guest clock; this caps host presentation.",
+      "choices": [
+        { "label": "30 fps", "set": { "fps_limit": "30" } },
+        { "label": "60 fps", "set": { "fps_limit": "60" } },
+        { "label": "120 fps", "set": { "fps_limit": "120" } },
+        { "label": "144 fps", "set": { "fps_limit": "144" } }
+      ],
+      "defaults": { "fps_limit": "60" }
+    },
+    {
+      "id": "vsync",
+      "label": "VSync",
+      "group": "Video",
+      "choices": [
+        { "label": "Off", "set": { "vsync": "0" } },
+        { "label": "On", "set": { "vsync": "1" } }
+      ],
+      "defaults": { "vsync": "1" }
+    },
+    {
+      "id": "pad_layout",
+      "label": "Face button layout",
+      "group": "Controller",
+      "help": "Xbox and DualSense use position (bottom button = Cross). Choose Nintendo labels for Switch Pro pads (A = Cross).",
+      "choices": [
+        { "label": "Xbox / DualSense (bottom = Cross)", "set": { "pad_layout": "0" } },
+        { "label": "Nintendo labels (Switch Pro A = Cross)", "set": { "pad_layout": "1" } }
+      ],
+      "defaults": { "pad_layout": "0" }
+    },
+    {
+      "id": "pad_deadzone",
+      "label": "Stick deadzone",
+      "group": "Controller",
+      "help": "Percent of stick travel ignored around the center.",
+      "slider": { "key": "pad_deadzone", "min": 0, "max": 40, "step": 1, "format": "%d" },
+      "defaults": { "pad_deadzone": "15" }
+    },
+    {
+      "id": "pad_sensitivity",
+      "label": "Stick sensitivity",
+      "group": "Controller",
+      "help": "Percent of full stick response after the deadzone.",
+      "slider": { "key": "pad_sensitivity", "min": 50, "max": 200, "step": 5, "format": "%d" },
+      "defaults": { "pad_sensitivity": "100" }
+    },
+    {
+      "id": "pad_invert_y",
+      "label": "Invert Y axis",
+      "group": "Controller",
+      "choices": [
+        { "label": "Off", "set": { "pad_invert_y": "0" } },
+        { "label": "On", "set": { "pad_invert_y": "1" } }
+      ],
+      "defaults": { "pad_invert_y": "0" }
+    },
+    {
+      "id": "cheat_infinite_health",
+      "label": "Infinite Health",
+      "group": "Cheats",
+      "help": "Health stays at its maximum value. Any cheat marks achievements as casual for the session.",
+      "choices": [
+        { "label": "Off", "set": { "cheat_infinite_health": "0" } },
+        { "label": "On", "set": { "cheat_infinite_health": "1" } }
+      ],
+      "defaults": { "cheat_infinite_health": "0" }
+    },
+    {
+      "id": "cheat_infinite_spirit",
+      "label": "Infinite Spirit",
+      "group": "Cheats",
+      "choices": [
+        { "label": "Off", "set": { "cheat_infinite_spirit": "0" } },
+        { "label": "On", "set": { "cheat_infinite_spirit": "1" } }
+      ],
+      "defaults": { "cheat_infinite_spirit": "0" }
+    },
+    {
+      "id": "cheat_max_link_charge",
+      "label": "Max Link Charge",
+      "group": "Cheats",
+      "choices": [
+        { "label": "Off", "set": { "cheat_max_link_charge": "0" } },
+        { "label": "On", "set": { "cheat_max_link_charge": "1" } }
+      ],
+      "defaults": { "cheat_max_link_charge": "0" }
+    },
+    {
+      "id": "cheat_infinite_souls",
+      "label": "Infinite Souls Usage",
+      "group": "Cheats",
+      "choices": [
+        { "label": "Off", "set": { "cheat_infinite_souls": "0" } },
+        { "label": "On", "set": { "cheat_infinite_souls": "1" } }
+      ],
+      "defaults": { "cheat_infinite_souls": "0" }
+    },
+    {
+      "id": "cheat_extra_souls",
+      "label": "Extra Souls",
+      "group": "Cheats",
+      "choices": [
+        { "label": "Off", "set": { "cheat_extra_souls": "0" } },
+        { "label": "On", "set": { "cheat_extra_souls": "1" } }
+      ],
+      "defaults": { "cheat_extra_souls": "0" }
+    },
+    {
+      "id": "cheat_quick_max_souls",
+      "label": "Quick Max Souls",
+      "group": "Cheats",
+      "choices": [
+        { "label": "Off", "set": { "cheat_quick_max_souls": "0" } },
+        { "label": "On", "set": { "cheat_quick_max_souls": "1" } }
+      ],
+      "defaults": { "cheat_quick_max_souls": "0" }
+    },
+    {
+      "id": "cheat_unlock_all",
+      "label": "Unlock All Cheats",
+      "group": "Cheats",
+      "choices": [
+        { "label": "Off", "set": { "cheat_unlock_all": "0" } },
+        { "label": "On", "set": { "cheat_unlock_all": "1" } }
+      ],
+      "defaults": { "cheat_unlock_all": "0" }
+    },
+    {
+      "id": "cheat_unlock_comics",
+      "label": "Unlock All Comics",
+      "group": "Cheats",
+      "choices": [
+        { "label": "Off", "set": { "cheat_unlock_comics": "0" } },
+        { "label": "On", "set": { "cheat_unlock_comics": "1" } }
+      ],
+      "defaults": { "cheat_unlock_comics": "0" }
+    },
+    {
+      "id": "cheat_unlock_movies",
+      "label": "Unlock All Movies",
+      "group": "Cheats",
+      "choices": [
+        { "label": "Off", "set": { "cheat_unlock_movies": "0" } },
+        { "label": "On", "set": { "cheat_unlock_movies": "1" } }
+      ],
+      "defaults": { "cheat_unlock_movies": "0" }
+    },
+    {
+      "id": "cheat_unlock_gallery",
+      "label": "Unlock All Gallery",
+      "group": "Cheats",
+      "choices": [
+        { "label": "Off", "set": { "cheat_unlock_gallery": "0" } },
+        { "label": "On", "set": { "cheat_unlock_gallery": "1" } }
+      ],
+      "defaults": { "cheat_unlock_gallery": "0" }
+    },
+    {
+      "id": "cheat_max_specials",
+      "label": "Max Specials",
+      "group": "Cheats",
+      "choices": [
+        { "label": "Off", "set": { "cheat_max_specials": "0" } },
+        { "label": "On", "set": { "cheat_max_specials": "1" } }
+      ],
+      "defaults": { "cheat_max_specials": "0" }
+    },
+    {
+      "id": "cheat_max_moves",
+      "label": "Max New Moves",
+      "group": "Cheats",
+      "choices": [
+        { "label": "Off", "set": { "cheat_max_moves": "0" } },
+        { "label": "On", "set": { "cheat_max_moves": "1" } }
+      ],
+      "defaults": { "cheat_max_moves": "0" }
+    }
+  ],
+  "folders": {
+    "game": [{ "path": "{data}/game" }],
+    "mods": [{ "path": "{data}/mods" }]
+  },
+  "saves": ["{data}/game/mc0.ps2"],
+  "mods": { "loader": "folder" },
+  "actions": [
+    {
+      "id": "mods",
+      "label": "Mods folder",
+      "help": "Each folder inside is one read-only overlay mod. Files replace disc files by path, such as GR.ARC.",
+      "open": "mods"
+    },
+    {
+      "id": "game",
+      "label": "Game data folder",
+      "help": "Files copied from your own Ghost Rider (USA) disc by the setup step.",
+      "open": "game"
+    }
+  ],
+  "looks": {
+    "allowed": false,
+    "reason": "Ghost Rider Recomp draws with OpenGL and has its own video filters in the in-game launcher; ReShade filters are not supported."
+  },
+  "exit_codes": { "0": "ok" }
+}

@@ -37,21 +37,38 @@ file(GLOB GHOSTCOMP_GENERATED_SOURCES CONFIGURE_DEPENDS
     "${GHOSTCOMP_GENERATED_DIR}/*.cpp"
 )
 
-add_executable(ghostcomp
+set(GHOSTCOMP_RUNTIME_SOURCES
     runtime/src/main.cpp
     runtime/src/ghostrider_overrides.cpp
+    runtime/src/ghostrider_config.cpp
+    runtime/src/ghostrider_mods.cpp
+    runtime/src/ghostrider_upscalers.cpp
+    runtime/src/ghostrider_launcher_ui.cpp
+    runtime/src/ghostrider_iso.cpp
+    runtime/src/ghostrider_selftest.cpp
+    runtime/src/ghostrider_cheats.cpp
+    runtime/src/ghostrider_achievements.cpp
+)
+
+add_executable(ghostcomp
+    ${GHOSTCOMP_RUNTIME_SOURCES}
     ${GHOSTCOMP_GENERATED_SOURCES}
 )
 
-set_target_properties(ghostcomp PROPERTIES OUTPUT_NAME "ZarathosRecomp")
+set_target_properties(ghostcomp PROPERTIES OUTPUT_NAME "GhostRiderRecomp")
 
 target_include_directories(ghostcomp PRIVATE
+    "${CMAKE_SOURCE_DIR}/runtime/src"
     "${GHOSTCOMP_GENERATED_DIR}"
     "${GHOSTCOMP_PS2RECOMP_DIR}/ps2xRuntime/include"
     "${GHOSTCOMP_PS2RECOMP_DIR}/ps2xRuntime/src/lib/Kernel"
     "${GHOSTCOMP_PS2RECOMP_DIR}/ps2xIOP/include"
     "${GHOSTCOMP_PS2RECOMP_BUILD_DIR}/_deps/raylib-src/src"
+    "${CMAKE_SOURCE_DIR}/third_party/rl-achievements/sdk/include"
 )
+
+# Recomp Achievements SDK (C library) for RecompLauncher achievements.
+add_subdirectory(third_party/rl-achievements/sdk "${CMAKE_BINARY_DIR}/rl-achievements" EXCLUDE_FROM_ALL)
 
 set(GHOSTCOMP_DEFAULT_ELF_ESCAPED "${GHOSTCOMP_DEFAULT_ELF}")
 string(REPLACE "\\" "\\\\" GHOSTCOMP_DEFAULT_ELF_ESCAPED "${GHOSTCOMP_DEFAULT_ELF_ESCAPED}")
@@ -68,8 +85,7 @@ if(GHOSTCOMP_UNITY_BUILD)
         UNITY_BUILD_BATCH_SIZE "${GHOSTCOMP_UNITY_BATCH_SIZE}"
     )
     set_source_files_properties(
-        runtime/src/main.cpp
-        runtime/src/ghostrider_overrides.cpp
+        ${GHOSTCOMP_RUNTIME_SOURCES}
         "${GHOSTCOMP_GENERATED_DIR}/register_functions.cpp"
         PROPERTIES SKIP_UNITY_BUILD_INCLUSION TRUE
     )
@@ -101,6 +117,7 @@ endif()
 set(PS2X_FFMPEG_BIN_DIR "${GHOSTCOMP_PS2RECOMP_BUILD_DIR}/ThirdParty/ffmpeg-prefix/src/ffmpeg_external/bin")
 
 target_link_libraries(ghostcomp PRIVATE
+    rl_achievements
     "${GHOSTCOMP_PS2RECOMP_BUILD_DIR}/ps2xRuntime/Release/ps2_runtime.lib"
     "${GHOSTCOMP_PS2RECOMP_BUILD_DIR}/ps2xIOP/Release/ps2_iop.lib"
     "${GHOSTCOMP_PS2RECOMP_BUILD_DIR}/_deps/raylib-build/raylib/Release/raylib.lib"
@@ -129,6 +146,7 @@ if(WIN32)
         uuid
         comdlg32
         advapi32
+        dxgi
     )
 
     if(EXISTS "${PS2X_FFMPEG_BIN_DIR}")
