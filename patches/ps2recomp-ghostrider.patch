@@ -307,7 +307,7 @@ index 8590f14..48c0ad2 100644
      }
  
 diff --git a/ps2xRuntime/src/lib/ps2_runtime.cpp b/ps2xRuntime/src/lib/ps2_runtime.cpp
-index e60e0ba..941c0a4 100644
+index e60e0ba..3f27c78 100644
 --- a/ps2xRuntime/src/lib/ps2_runtime.cpp
 +++ b/ps2xRuntime/src/lib/ps2_runtime.cpp
 @@ -30,6 +30,71 @@
@@ -382,7 +382,7 @@ index e60e0ba..941c0a4 100644
  
  namespace ps2_stubs
  {
-@@ -603,6 +668,65 @@ void PS2Runtime::setDebugUiCallbacks(DebugUiCallback initCallback,
+@@ -603,6 +668,73 @@ void PS2Runtime::setDebugUiCallbacks(DebugUiCallback initCallback,
      m_debugUiUserData = userData;
  }
  
@@ -425,9 +425,17 @@ index e60e0ba..941c0a4 100644
 +
 +    SetTargetFPS(options.fpsLimit);
 +    if (options.vsync)
-+        SetWindowState(FLAG_VSYNC_HINT);
++    {
++        // raylib's SetWindowState also processes FLAG_FULLSCREEN_MODE and toggles fullscreen off
++        // when the flag is missing from the mask. Keep the fullscreen flag while setting vsync so
++        // changing a video option in fullscreen does not drop to a window for a frame.
++        const unsigned int state = FLAG_VSYNC_HINT | (IsWindowFullscreen() ? FLAG_FULLSCREEN_MODE : 0u);
++        SetWindowState(state);
++    }
 +    else
++    {
 +        ClearWindowState(FLAG_VSYNC_HINT);
++    }
 +
 +    (void)previous;
 +    // Window size and fullscreen are applied at the top of the next frame,
@@ -448,7 +456,7 @@ index e60e0ba..941c0a4 100644
  PS2Runtime::~PS2Runtime()
  {
      try
-@@ -814,13 +938,39 @@ bool PS2Runtime::initialize(const char *title)
+@@ -814,13 +946,39 @@ bool PS2Runtime::initialize(const char *title)
          }
  #if defined(PLATFORM_VITA)
          InitWindow(HOST_WINDOW_WIDTH, HOST_WINDOW_HEIGHT, title); // raylib vita does not support audio
@@ -493,7 +501,7 @@ index e60e0ba..941c0a4 100644
          if (m_debugUiInitCallback)
          {
              m_debugUiInitCallback(*this, m_debugUiUserData);
-@@ -2468,6 +2618,107 @@ void PS2Runtime::run()
+@@ -2468,6 +2626,107 @@ void PS2Runtime::run()
      Texture2D frameTex = LoadTextureFromImage(blank);
      UnloadImage(blank);
  
@@ -601,7 +609,7 @@ index e60e0ba..941c0a4 100644
      std::atomic<bool> gameThreadFinished{false};
  
      // Rasterize on a GS thread so the EE keeps running while primitives are drawn; PS2X_GS_ASYNC=0 keeps
-@@ -2507,6 +2758,42 @@ void PS2Runtime::run()
+@@ -2507,6 +2766,42 @@ void PS2Runtime::run()
      uint64_t tick = 0;
      while (!isStopRequested() && !gameThreadFinished.load(std::memory_order_acquire))
      {
@@ -644,7 +652,7 @@ index e60e0ba..941c0a4 100644
          PS2_IF_AGRESSIVE_LOGS({
              tick++;
              if ((tick % 120) == 0)
-@@ -2543,22 +2830,84 @@ void PS2Runtime::run()
+@@ -2543,22 +2838,84 @@ void PS2Runtime::run()
          uint32_t presentHeight = DEFAULT_DISPLAY_HEIGHT;
          UploadFrame(frameTex, this, presentWidth, presentHeight);
  
@@ -739,7 +747,7 @@ index e60e0ba..941c0a4 100644
          if (m_debugUiInitialized && m_debugUiDrawCallback)
          {
              m_debugUiDrawCallback(*this, m_debugUiUserData);
-@@ -2584,6 +2933,12 @@ void PS2Runtime::run()
+@@ -2584,6 +2941,12 @@ void PS2Runtime::run()
          m_debugUiShutdownCallback(*this, m_debugUiUserData);
          m_debugUiInitialized = false;
      }

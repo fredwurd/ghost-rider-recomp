@@ -643,8 +643,8 @@ namespace ghostrider
             const int cheatCount = s.hasCheatEnabled() ? 1 : 0;
             (void)cheatCount;
             text("F1 / ESC  menu", sx + 18.0f, sy + sh - 62.0f, 12.0f, kDim);
-            text("F11 fullscreen", sx + 18.0f, sy + sh - 44.0f, 12.0f, kDim);
-            text("F12 screenshot", sx + 18.0f, sy + sh - 26.0f, 12.0f, kDim);
+            text("F11 fullscreen (in game)", sx + 18.0f, sy + sh - 44.0f, 12.0f, kDim);
+            text("F12 screenshot (in game)", sx + 18.0f, sy + sh - 26.0f, 12.0f, kDim);
         }
 
         void LauncherUi::drawPlayTab(float cx, float cy, float cw, float ch)
@@ -729,7 +729,7 @@ namespace ghostrider
             card(cx, hy, cw, 150.0f, Color{22, 25, 34, 255}, kBorder);
             text("CONTROLS", cx + 18.0f, hy + 14.0f, 13.0f, kAccent, true);
             const char *lines[4] = {
-                "F1 or ESC: open / close this launcher        F11: toggle fullscreen        F12: save a screenshot",
+                "F1 or ESC: open / close this launcher        F11 / F12: fullscreen and screenshots while playing",
                 "Keyboard: arrows / W A S D move, Enter activates, Left / Right changes options, Q / E switch tabs",
                 "Gamepad: D-pad moves, bottom face button confirms, right face button closes, LB / RB switch tabs",
                 "Game controls: left stick / D-pad move, Cross attack, Circle jump, Square grapple, Triangle interaction",
@@ -1231,7 +1231,7 @@ namespace ghostrider
 
             // Footer.
             DrawRectangle(S(0), S(700), S(kCanvasW), S(20), Color{11, 13, 18, 255});
-            text("F1 / ESC / Select: close & resume     Mouse or D-pad: navigate     Enter / A: toggle     Left / Right: adjust     Q / E or LB / RB: tabs     F11: fullscreen", 28.0f, 704.0f, 11.0f, kDim);
+            text("F1 / ESC / Select: close & resume     Mouse or D-pad: navigate     Enter / A: toggle     Left / Right: adjust     Q / E or LB / RB: tabs     F11 / F12 work while playing", 28.0f, 704.0f, 11.0f, kDim);
 
             // Close menu on back / close button press.
             if (navBack)
